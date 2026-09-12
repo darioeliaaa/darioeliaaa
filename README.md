@@ -60,15 +60,11 @@ Il punto in cui una logica di backend solida incontra un'interfaccia che non sem
 | [**MoneyMind**](https://github.com/darioeliaaa/PROG-WEB) | Gestione budget, wallet condivisi e simulazione di trading con dati di mercato reali | Angular · Spring Boot · PostgreSQL |
 | [**Ohimà Che Pizza!**](https://www.ohimachepizza.it) | Sito e gestionale per una pizzeria vera — dal requisito alla consegna | Angular · Spring Boot |
 
----
-
 ### 📊 Statistiche
 
 <div align="center">
-
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=darioeliaaa&show_icons=true&theme=default&hide_border=true&hide_title=true" />
-<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=darioeliaaa&layout=compact&hide_border=true&hide_title=true" />
-
+<img height="165" src="https://github-readme-stats-pi-one-88.vercel.app/api?username=darioeliaaa&show_icons=true&hide_border=true&hide_title=true" />
+<img height="165" src="https://github-readme-stats-pi-one-88.vercel.app/api/top-langs/?username=darioeliaaa&layout=compact&hide_border=true&hide_title=true" />
 </div>
 
 <div align="center">
