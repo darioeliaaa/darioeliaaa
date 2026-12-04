@@ -1,0 +1,122 @@
+# Genera le card delle statistiche del README e le salva nel repo.
+# Sostituisce l'istanza pubblica di github-readme-stats.vercel.app, che è stata messa in pausa
+# (il progetto originale non è più mantenuto e consiglia proprio questa GitHub Action).
+#
+# Parte da sola ogni notte, a ogni push su main e a mano da Actions → "Aggiorna statistiche README" → Run workflow.
+# Facoltativo: per contare anche i repo privati crea un token (scope repo + read:user)
+# e salvalo nei secret del repo come STATS_TOKEN. Senza, usa il token di default (solo dati pubblici).
+
+name: Aggiorna statistiche README
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "profile/**"
+      - "profile-summary-card-output/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-stats
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # --- github-readme-stats (successore mantenuto: stats-organization) ---
+      - name: Card linguaggi (chiara)
+        uses: stats-organization/github-readme-stats-action@v2
+        continue-on-error: true
+        with:
+          fail_on_error: true
+          card: top-langs
+          path: profile/top-langs-light.svg
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          options: '{"username":"darioeliaaa","layout":"compact","langs_count":6,"hide":"html,shell,dockerfile","locale":"it","custom_title":"Linguaggi più usati","card_width":360,"hide_border":true,"border_radius":6,"bg_color":"f7f7f7","title_color":"000000","text_color":"333333"}'
+
+      - name: Card linguaggi (scura)
+        uses: stats-organization/github-readme-stats-action@v2
+        continue-on-error: true
+        with:
+          fail_on_error: true
+          card: top-langs
+          path: profile/top-langs-dark.svg
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          options: '{"username":"darioeliaaa","layout":"compact","langs_count":6,"hide":"html,shell,dockerfile","locale":"it","custom_title":"Linguaggi più usati","card_width":360,"hide_border":true,"border_radius":6,"bg_color":"151515","title_color":"ffffff","text_color":"9f9f9f"}'
+
+      # --- github-profile-summary-cards: grafico dei contributi e orari ---
+      - name: Card riepilogo (chiara)
+        uses: vn7n24fzkq/github-profile-summary-cards@release
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: darioeliaaa
+          THEME: swift
+          NAME: Dario Elia
+          TIME_ZONE: Europe/Rome
+          EXCLUDE: HTML,Shell,Dockerfile
+          AUTO_PUSH: false
+
+      # l'action svuota la sua cartella a ogni esecuzione: metto da parte il tema chiaro
+      - name: Metti da parte il tema chiaro
+        run: |
+          mkdir -p "$RUNNER_TEMP/psc"
+          if [ -d profile-summary-card-output/swift ]; then
+            mv profile-summary-card-output/swift "$RUNNER_TEMP/psc/"
+          fi
+
+      - name: Card riepilogo (scura)
+        uses: vn7n24fzkq/github-profile-summary-cards@release
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: darioeliaaa
+          THEME: dark
+          NAME: Dario Elia
+          TIME_ZONE: Europe/Rome
+          EXCLUDE: HTML,Shell,Dockerfile
+          AUTO_PUSH: false
+
+      - name: Rimetti il tema chiaro
+        run: |
+          if [ -d "$RUNNER_TEMP/psc/swift" ]; then
+            mkdir -p profile-summary-card-output
+            rm -rf profile-summary-card-output/swift
+            mv "$RUNNER_TEMP/psc/swift" profile-summary-card-output/
+          fi
+
+      # --- serpente che mangia il grafico dei contributi ---
+      - name: Snake
+        uses: Platane/snk@v3
+        continue-on-error: true
+        with:
+          github_user_name: darioeliaaa
+          outputs: |
+            profile/snake-light.svg?color_snake=#141414&color_dots=#ebedf0,#f5d0cb,#e8938a,#d35b4e,#b0301f
+            profile/snake-dark.svg?color_snake=#ececec&color_dots=#161b22,#4b1b16,#7d2a20,#b8392b,#e5533d
+
+      - name: Salva le card nel repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in profile profile-summary-card-output; do
+            if [ -d "$d" ]; then git add --ignore-removal "$d"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "Nessuna card cambiata."
+            exit 0
+          fi
+          git commit -m "chore: aggiorna statistiche README"
+          git pull --rebase
+          git push
