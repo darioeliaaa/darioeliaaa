@@ -2,8 +2,8 @@
 
 <a href="https://www.darioelia.it">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
-    <img alt="dario.elia, Junior Full-Stack Developer e studente di Informatica all'Unical" src="./assets/header-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+    <img alt="dario.elia, Junior Full-Stack Developer e studente di Informatica all'Unical" src="./assets/banner-light.svg" width="100%">
   </picture>
 </a>
 
